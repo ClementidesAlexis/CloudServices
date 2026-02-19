@@ -1,0 +1,10 @@
+---
+# Configuration de la Base de Données
+db_name: wordpress_db
+db_user: wp_admin
+db_password: epsi_secure_password_2026
+db_root_password: super_root_password
+
+# Image Docker
+wp_image: wordpress:latest
+db_image: mariadb:10.6

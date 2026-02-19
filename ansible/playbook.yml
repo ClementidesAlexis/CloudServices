@@ -1,0 +1,58 @@
+---
+- name: "Déploiement complet de WordPress via Docker"
+  hosts: wordpress_nodes
+  become: yes # Pour exécuter en tant que root (sudo)
+
+  tasks:
+    - name: "Mise à jour de APT et installation des prérequis"
+      apt:
+        name: [apt-transport-https, ca-certificates, curl, software-properties-common, python3-pip]
+        state: present
+        update_cache: yes
+
+    - name: "Installation de Docker"
+      apt:
+        name: docker.io
+        state: present
+
+    - name: "Installation du module Docker pour Python"
+      pip:
+        name: docker
+
+    - name: "S'assurer que Docker est démarré"
+      service:
+        name: docker
+        state: started
+        enabled: yes
+
+    - name: "Lancement du conteneur MariaDB (Base de données)"
+      docker_container:
+        name: mariadb_server
+        image: "{{ db_image }}"
+        restart_policy: always
+        env:
+          MYSQL_ROOT_PASSWORD: "{{ db_root_password }}"
+          MYSQL_DATABASE: "{{ db_name }}"
+          MYSQL_USER: "{{ db_user }}"
+          MYSQL_PASSWORD: "{{ db_password }}"
+        networks:
+          - name: wp_network
+
+    - name: "Lancement du conteneur WordPress"
+      docker_container:
+        name: wordpress_site
+        image: "{{ wp_image }}"
+        restart_policy: always
+        ports:
+          - "80:80"
+        env:
+          WORDPRESS_DB_HOST: mariadb_server:3306
+          WORDPRESS_DB_USER: "{{ db_user }}"
+          WORDPRESS_DB_PASSWORD: "{{ db_password }}"
+          WORDPRESS_DB_NAME: "{{ db_name }}"
+        networks:
+          - name: wp_network
+
+    - name: "Création du réseau Docker"
+      docker_network:
+        name: wp_network

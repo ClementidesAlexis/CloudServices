@@ -21,6 +21,13 @@ resource "github_repository_collaborator" "alexis" {
   permission = "push"   # options : pull, triage, push, maintain, admin
 }
 
+# Ajout d’un collaborateur
+resource "github_repository_collaborator" "teacher" {
+  repository = github_repository.mon_repo.name
+  username   = "theophilegarin@hotmail.com"
+  permission = "push"   # options : pull, triage, push, maintain, admin
+}
+
 # Variable pour le token
 variable "github_token" {
   description = "Token GitHub avec droits repo"
